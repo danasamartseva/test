@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тест: Умный полив | Автоматическая ведомость</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1b4d2e 0%, #0f3b22 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .test-container {
+            max-width: 950px;
+            width: 100%;
+            background: #fefcf5;
+            border-radius: 2rem;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .test-header {
+            background: #2d6a4f;
+            padding: 1.2rem 2rem;
+            color: white;
+        }
+
+        .test-header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-info {
+            background: #e9f5e6;
+            padding: 0.8rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #cfe3c5;
+        }
+
+        .student-info input {
+            padding: 8px 14px;
+            border-radius: 40px;
+            border: 1px solid #bdd4b0;
+            font-size: 0.9rem;
+            width: 200px;
+            font-family: inherit;
+        }
+
+        .quiz-area {
+            padding: 2rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.3rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2ecd9;
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #1e3a2f;
+            background: #f7fef3;
+            padding: 0.6rem 1rem;
+            border-radius: 1rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 50px;
+            background: #fbfef9;
+            border: 1px solid #e2ecd9;
+        }
+
+        .option-label:hover {
+            background: #eef6ea;
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2d6a4f;
+        }
+
+        .text-answer-area {
+            margin-top: 12px;
+        }
+        .text-answer-area label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: #2d6a4f;
+        }
+        .text-answer-area input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 2px solid #cfe3c5;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        .text-answer-area input:focus {
+            outline: none;
+            border-color: #2d6a4f;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            gap: 15px;
+        }
+
+        button {
+            background: #e2e9ef;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        button.primary {
+            background: #2d6a4f;
+            color: white;
+        }
+
+        button.primary:hover {
+            background: #1f543d;
+            transform: translateY(-2px);
+        }
+
+        button.secondary {
+            background: #e2e9ef;
+            color: #2d6a4f;
+        }
+
+        .result-box {
+            background: #eef3e8;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            animation: fadeIn 0.4s;
+        }
+
+        .grade-mark-big {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: #2d6a4f;
+        }
+
+        .restart-btn {
+            background: #2d6a4f;
+            color: white;
+            margin-top: 20px;
+            border: none;
+        }
+
+        footer {
+            background: #ebf3e4;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.7rem;
+            color: #4a6741;
+            border-top: 1px solid #d4e2c6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        @media (max-width: 650px) {
+            .quiz-area { padding: 1.2rem; }
+            .question-text { font-size: 1rem; }
+        }
+
+        .variant-badge {
+            background: #dfebd5;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2d6a4f;
+        }
+
+        .send-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2d6a4f;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+<div class="test-container" id="testApp">
+    <div class="test-header">
+        <h1>💧 Тест: Умный полив растений</h1>
+        <p>9 класс · Результаты автоматически отправляются учителю</p>
+    </div>
+    <div class="student-info">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <input type="text" id="studentName" placeholder="Имя" autocomplete="off">
+            <input type="text" id="studentSurname" placeholder="Фамилия" autocomplete="off">
+            <input type="text" id="studentClass" placeholder="Класс (например, 9А)" autocomplete="off">
+        </div>
+        <div class="variant-badge" id="variantBadge">🎲 Вариант: уникальный</div>
+    </div>
+    <div class="quiz-area" id="quizArea"></div>
+    <footer>📊 Все результаты отправляются в Google Таблицу учителя (ведомость не видна ученикам)</footer>
+</div>
+<div class="send-indicator" id="sendIndicator">📤 Отправка результатов...</div>
+
+<script>
+    // ================================================================
+    // НАСТРОЙКА: УКАЖИТЕ ВАШ URL ДЛЯ ОТПРАВКИ В GOOGLE TABLES
+    // ================================================================
+    // 👇👇👇 ВСТАВЬТЕ СЮДА ВАШ URL (ПОЛУЧИТЕ ПОСЛЕ НАСТРОЙКИ СКРИПТА) 👇👇👇
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzp4i3NJsf8mh5Tm_RdYhNx6GTuBrbBbQMBsLkIW3Q8sjpzHqoq6TZC_Fv08G77EJvq1Q/exec";
+    // ⬆️⬆️⬆️ ЗАМЕНИТЕ НА ВАШ URL ⬆️⬆️⬆️
+    // ================================================================
+    
+    // Если URL не задан, данные сохраняются в localStorage (для тестирования)
+    const USE_LOCAL_STORAGE_FALLBACK = true;
+    
+    // Банк вопросов: 7 с выбором + 1 текстовый
+    const choiceQuestions = [
+        { text: "Какой датчик является основным для автоматического полива растений?", options: ["Датчик движения", "Датчик влажности почвы", "Датчик освещённости", "Датчик дыма"], correct: 1, type: "choice" },
+        { text: "Какой компонент системы умного полива отвечает за открытие и закрытие воды?", options: ["Микроконтроллер", "Электромагнитный клапан", "Датчик температуры", "Wi-Fi модуль"], correct: 1, type: "choice" },
+        { text: "Какой способ полива наиболее экономичен с точки зрения расхода воды?", options: ["Полив по таймеру", "Капельный полив + датчик влажности", "Ручной полив из лейки", "Дождевание из шланга"], correct: 1, type: "choice" },
+        { text: "Что из перечисленного обеспечивает защиту от протечек в системе умного полива?", options: ["Сложный пароль Wi-Fi", "Датчик протечки + автоперекрытие", "Регулярное обновление", "Насос высокого давления"], correct: 1, type: "choice" },
+        { text: "Какой микроконтроллер чаще всего используют в проектах умного полива?", options: ["Intel Core i5", "Arduino / ESP32", "Raspberry Pi 4", "STM32"], correct: 1, type: "choice" },
+        { text: "Что происходит, когда датчик влажности почвы показывает ниже порога (30%)?", options: ["Контроллер включает полив", "Система отправляет SMS", "Выключается освещение", "Ничего"], correct: 0, type: "choice" },
+        { text: "Какое преимущество даёт интеграция умного полива с прогнозом погоды?", options: ["Увеличивает расход воды", "Отключает полив перед дождём", "Поливает только ночью", "Ускоряет рост"], correct: 1, type: "choice" }
+    ];
+    
+    const textQuestion = {
+        text: "Опишите своими словами или напишите ключевой термин: Как называется система, которая подаёт воду небольшими порциями непосредственно к корням растения? (Тип полива)",
+        options: [],
+        correctKeywords: ["капельный", "капельный полив", "капельное орошение", "капельница", "drip irrigation"],
+        type: "text",
+        correctHint: "капельный полив"
+    };
+    
+    let currentQuestions = [];
+    let userAnswers = [];
+    let testSubmitted = false;
+    let studentName = "", studentSurname = "", studentClass = "";
+    
+    const quizArea = document.getElementById("quizArea");
+    const nameInput = document.getElementById("studentName");
+    const surnameInput = document.getElementById("studentSurname");
+    const classInput = document.getElementById("studentClass");
+    const variantBadge = document.getElementById("variantBadge");
+    const sendIndicator = document.getElementById("sendIndicator");
+    
+    function showIndicator(text, isError = false) {
+        sendIndicator.textContent = text;
+        sendIndicator.style.opacity = "1";
+        sendIndicator.style.background = isError ? "#c23b22" : "#2d6a4f";
+        setTimeout(() => {
+            sendIndicator.style.opacity = "0";
+        }, 2000);
+    }
+    
+    function generateRandomVariant() {
+        const shuffledChoices = [...choiceQuestions];
+        for (let i = shuffledChoices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledChoices[i], shuffledChoices[j]] = [shuffledChoices[j], shuffledChoices[i]];
+        }
+        const selectedChoices = shuffledChoices.slice(0, 7);
+        const insertPos = Math.floor(Math.random() * (selectedChoices.length + 1));
+        const finalQuestions = [...selectedChoices];
+        finalQuestions.splice(insertPos, 0, { ...textQuestion, id: 'text_' + Date.now() + Math.random() });
+        return finalQuestions;
+    }
+    
+    function isTextAnswerCorrect(answerStr) {
+        if (!answerStr || answerStr.trim() === "") return false;
+        const lowerAnswer = answerStr.toLowerCase().trim();
+        return textQuestion.correctKeywords.some(kw => lowerAnswer.includes(kw.toLowerCase()));
+    }
+    
+    function calculateFullResults() {
+        let correctCount = 0;
+        const detailedAnswers = [];
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const q = currentQuestions[i];
+            let isCorrect = false;
+            let userAnswerStr = "";
+            let correctAnswerStr = "";
+            
+            if (q.type === "choice") {
+                const userChoice = userAnswers[i];
+                if (userChoice !== undefined && userChoice !== null && userChoice === q.correct) {
+                    isCorrect = true;
+                    correctCount++;
+                }
+                userAnswerStr = (userChoice !== undefined && userChoice !== null) ? q.options[userChoice] : "Не выбран";
+                correctAnswerStr = q.options[q.correct];
+            } else {
+                const userTxt = (userAnswers[i] && typeof userAnswers[i] === 'string') ? userAnswers[i] : "";
+                isCorrect = isTextAnswerCorrect(userTxt);
+                if (isCorrect) correctCount++;
+                userAnswerStr = userTxt === "" ? "Не введён" : userTxt;
+                correctAnswerStr = "капельный полив (ключевое слово)";
+            }
+            detailedAnswers.push({
+                questionText: q.text.substring(0, 150),
+                userAnswer: userAnswerStr,
+                correctAnswer: correctAnswerStr,
+                isCorrect: isCorrect
+            });
+        }
+        return { correctCount, total: currentQuestions.length, detailedAnswers };
+    }
+    
+    // *** ГЛАВНАЯ ФУНКЦИЯ: ОТПРАВКА РЕЗУЛЬТАТОВ В GOOGLE ТАБЛИЦУ ***
+    async function sendResultsToTeacher() {
+        const { correctCount, total, detailedAnswers } = calculateFullResults();
+        const percent = Math.round((correctCount / total) * 100);
+        
+        let gradeValue = 2;
+        if (percent >= 90) gradeValue = 5;
+        else if (percent >= 75) gradeValue = 4;
+        else if (percent >= 50) gradeValue = 3;
+        else gradeValue = 2;
+        
+        const timestamp = new Date().toLocaleString("ru-RU");
+        
+        // Формируем компактную строку с ответами для таблицы
+        const answersSummary = detailedAnswers.map((a, idx) => 
+            `${idx+1}. ${a.isCorrect ? "+" : "-"} (Ответ: ${a.userAnswer.substring(0, 50)})`
+        ).join(" | ");
+        
+        const payload = {
+            family: studentSurname,
+            name: studentName,
+            class: studentClass,
+            grade: gradeValue,
+            correctCount: correctCount,
+            totalQuestions: total,
+            percent: percent,
+            timestamp: timestamp,
+            answersDetail: answersSummary,
+            allAnswersJSON: JSON.stringify(detailedAnswers)
+        };
+        
+        // Попытка отправить на Google Sheets
+        let sent = false;
+        if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "") {
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",  // важно для Google Apps Script
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                sent = true;
+                showIndicator("✅ Результаты отправлены учителю!");
+            } catch (e) {
+                console.error("Ошибка отправки:", e);
+                sent = false;
+            }
+        }
+        
+        // Fallback: сохраняем в localStorage (для тестирования, видно только на этом компьютере)
+        if (!sent && USE_LOCAL_STORAGE_FALLBACK) {
+            const saved = localStorage.getItem("smart_watering_results") || "[]";
+            const results = JSON.parse(saved);
+            results.push(payload);
+            localStorage.setItem("smart_watering_results", JSON.stringify(results));
+            showIndicator("⚠️ Результаты сохранены локально. Настройте URL Google Script!", true);
+        } else if (!sent && !GOOGLE_SCRIPT_URL) {
+            showIndicator("⚠️ URL не задан. Результаты не отправлены. Настройте Google Script!", true);
+        }
+        
+        return { correctCount, total, gradeValue, percent };
+    }
+    
+    async function showResultOnlyGrade() {
+        if (testSubmitted) return;
+        
+        const nameRaw = nameInput.value.trim();
+        const surnameRaw = surnameInput.value.trim();
+        const classRaw = classInput.value.trim();
+        
+        if (nameRaw === "" || surnameRaw === "") {
+            alert("Пожалуйста, введите имя и фамилию!");
+            return;
+        }
+        
+        studentName = nameRaw;
+        studentSurname = surnameRaw;
+        studentClass = classRaw || "не указан";
+        
+        // Синхронизируем текстовые ответы
+        document.querySelectorAll('.text-answer-input').forEach(inp => {
+            const parentCard = inp.closest('.question-card');
+            if (parentCard) {
+                const qIdx = parseInt(parentCard.dataset.qidx);
+                if (!isNaN(qIdx)) userAnswers[qIdx] = inp.value;
+            }
+        });
+        
+        // Отправляем результаты учителю (НЕ ПОКАЗЫВАЕМ ИХ УЧЕНИКУ)
+        const result = await sendResultsToTeacher();
+        
+        const { correctCount, total, gradeValue, percent } = result;
+        
+        let gradeMessage = "";
+        if (gradeValue === 5) gradeMessage = "Превосходно! Вы отлично разбираетесь в умном поливе 🌟";
+        else if (gradeValue === 4) gradeMessage = "Хороший результат! 👍";
+        else if (gradeValue === 3) gradeMessage = "Удовлетворительно. Рекомендуем повторить тему 🌱";
+        else gradeMessage = "Неудовлетворительно. Нужно серьёзно повторить компоненты умного полива.";
+        
+        const resultHTML = `
+            <div class="result-box">
+                <div style="font-size:1.2rem;">👩‍🎓 ${escapeHtml(studentName)} ${escapeHtml(studentSurname)} (${escapeHtml(studentClass)})</div>
+                <div class="grade-mark-big">Оценка: ${gradeValue}</div>
+                <div style="background: #dff0da; border-radius: 1rem; padding: 0.6rem; margin: 0.8rem auto; max-width: 80%;">${gradeMessage}</div>
+                <div style="font-size:0.85rem; color:#4a6741;">✅ Правильных ответов: ${correctCount} из ${total} (${percent}%)</div>
+                <button id="restartTestBtn" class="restart-btn">🔄 Пройти тест заново</button>
+            </div>
+        `;
+        
+        quizArea.innerHTML = resultHTML;
+        testSubmitted = true;
+        
+        const restartBtn = document.getElementById("restartTestBtn");
+        if (restartBtn) {
+            restartBtn.addEventListener("click", () => {
+                currentQuestions = generateRandomVariant();
+                userAnswers = new Array(currentQuestions.length).fill(null);
+                testSubmitted = false;
+                renderQuestions();
+                variantBadge.innerText = "🎲 Вариант: уникальный";
+            });
+        }
+    }
+    
+    function renderQuestions() {
+        currentQuestions = generateRandomVariant();
+        userAnswers = new Array(currentQuestions.length).fill(null);
+        testSubmitted = false;
+        
+        let html = '';
+        for (let idx = 0; idx < currentQuestions.length; idx++) {
+            const q = currentQuestions[idx];
+            if (q.type === "choice") {
+                const selectedVal = (userAnswers[idx] !== null && typeof userAnswers[idx] === 'number') ? userAnswers[idx] : null;
+                html += `<div class="question-card" data-qidx="${idx}" data-type="choice"><div class="question-text">${idx+1}. ${escapeHtml(q.text)}</div><div class="options">`;
+                q.options.forEach((opt, optIdx) => {
+                    const isChecked = (selectedVal === optIdx);
+                    html += `<label class="option-label"><input type="radio" name="q_${idx}" value="${optIdx}" ${isChecked ? 'checked' : ''} data-qidx="${idx}" data-optidx="${optIdx}"><span>${escapeHtml(opt)}</span></label>`;
+                });
+                html += `</div></div>`;
+            } else {
+                const textValue = (userAnswers[idx] && typeof userAnswers[idx] === 'string') ? userAnswers[idx] : "";
+                html += `<div class="question-card" data-qidx="${idx}" data-type="text"><div class="question-text">${idx+1}. ${escapeHtml(q.text)}</div><div class="text-answer-area"><label>✏️ Ваш ответ:</label><input type="text" id="textInput_${idx}" class="text-answer-input" value="${escapeHtml(textValue)}" placeholder="Например: капельный полив"></div></div>`;
+            }
+        }
+        
+        html += `<div class="action-buttons"><button class="secondary" id="clearAnswersBtn">🗑️ Сбросить ответы</button><button class="primary" id="submitTestBtn">✅ Завершить тест и получить оценку</button></div>`;
+        quizArea.innerHTML = html;
+        
+        // События для radio
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (testSubmitted) return;
+                const qIdx = parseInt(radio.dataset.qidx);
+                const optIdx = parseInt(radio.dataset.optidx);
+                if (!isNaN(qIdx) && !isNaN(optIdx)) userAnswers[qIdx] = optIdx;
+            });
+        });
+        
+        // События для текстовых полей
+        document.querySelectorAll('.text-answer-input').forEach(input => {
+            input.addEventListener('input', (e) => {
+                if (testSubmitted) return;
+                const parentCard = e.target.closest('.question-card');
+                if (parentCard) {
+                    const qIdx = parseInt(parentCard.dataset.qidx);
+                    if (!isNaN(qIdx)) userAnswers[qIdx] = e.target.value;
+                }
+            });
+        });
+        
+        // Кнопка сброса
+        document.getElementById("clearAnswersBtn")?.addEventListener("click", () => {
+            if (testSubmitted) return;
+            userAnswers.fill(null);
+            renderQuestions();
+        });
+        
+        // Кнопка отправки
+        document.getElementById("submitTestBtn")?.addEventListener("click", () => {
+            if (testSubmitted) return;
+            showResultOnlyGrade();
+        });
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            return m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;';
+        });
+    }
+    
+    renderQuestions();
+    
+    // Выводим в консоль инструкцию для учителя (как настроить Google Таблицу)
+    console.log("%c📊 ИНСТРУКЦИЯ ДЛЯ УЧИТЕЛЯ", "color: #2d6a4f; font-size: 16px; font-weight: bold;");
+    console.log("1. Создайте Google Таблицу и откройте Расширения → Apps Script");
+    console.log("2. Вставьте код скрипта (см. ниже) и опубликуйте как веб-приложение");
+    console.log("3. Скопируйте полученный URL и вставьте в переменную GOOGLE_SCRIPT_URL в начале кода");
+    console.log("");
+    console.log("📋 КОД ДЛЯ APPS SCRIPT:");
+    console.log(`
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp, data.family, data.name, data.class,
+    data.grade, data.correctCount, data.totalQuestions, data.percent,
+    data.answersDetail
+  ]);
+  return ContentService.createTextOutput("OK");
+}
+    `);
+</script>
+</body>
+</html>
